@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Cart{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4">My Cart</h2>
+
+    {% if cart_items %}
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cart_items %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>Tsh {{ item.unit_price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>Tsh{{ item.unit_price|floatformat:2|add:""|floatformat:2|floatformat:item.quantity }}</td>
+                <td>{{ cart.get_status_display }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="text-end">
+        <h5>Total: ${{ cart.total }}</h5>
+        <a href="{% url 'orders:checkout' %}" class="btn btn-primary">Proceed to Checkout</a>
+        <a href="{% url 'orders:my_orders' %}" class="btn btn-outline-secondary">My Orders</a>
+    </div>
+
+    {% else %}
+    <p>Your cart is empty.</p>
+    <div class="d-flex gap-2">
+        <a href="{% url 'inventory2:product_list' %}" class="btn btn-secondary">Continue Shopping</a>
+        <a href="{% url 'orders:my_orders' %}" class="btn btn-outline-primary">My Orders</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

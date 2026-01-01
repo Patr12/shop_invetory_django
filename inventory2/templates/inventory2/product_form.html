@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Product{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Product</h1>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="{{ form.name.id_for_label }}" class="form-label">Product Name</label>
+                {{ form.name }}
+                <div class="invalid-feedback">{{ form.name.errors }}</div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+                {{ form.category }}
+                <div class="invalid-feedback">{{ form.category.errors }}</div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="{{ form.sku.id_for_label }}" class="form-label">SKU</label>
+                {{ form.sku }}
+                <small class="text-muted">Leave blank to auto-generate</small>
+                <div class="invalid-feedback">{{ form.sku.errors }}</div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="{{ form.barcode.id_for_label }}" class="form-label">Barcode</label>
+                {{ form.barcode }}
+                <div class="invalid-feedback">{{ form.barcode.errors }}</div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="{{ form.unit_price.id_for_label }}" class="form-label">Unit Price</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    {{ form.unit_price }}
+                </div>
+                <div class="invalid-feedback">{{ form.unit_price.errors }}</div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="{{ form.cost_price.id_for_label }}" class="form-label">Cost Price</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    {{ form.cost_price }}
+                </div>
+                <div class="invalid-feedback">{{ form.cost_price.errors }}</div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="{{ form.reorder_level.id_for_label }}" class="form-label">Reorder Level</label>
+                {{ form.reorder_level }}
+                <div class="invalid-feedback">{{ form.reorder_level.errors }}</div>
+            </div>
+            
+            <div class="mb-3 form-check">
+                {{ form.is_active }}
+                <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Active</label>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mb-3">
+        <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+        {{ form.description }}
+        <div class="invalid-feedback">{{ form.description.errors }}</div>
+    </div>
+    
+    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+        <a href="{% if form.instance.pk %}{% url 'inventory2:product_detail' form.instance.pk %}{% else %}{% url 'inventory2:product_list' %}{% endif %}" 
+           class="btn btn-outline-secondary me-md-2">
+            Cancel
+        </a>
+        <button type="submit" class="btn btn-primary">
+            {% if form.instance.pk %}Update{% else %}Create{% endif %} Product
+        </button>
+    </div>
+</form>
+{% endblock %}

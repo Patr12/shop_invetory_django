@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Uza Bidhaa Dukani</h2>
+  <form method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+      <label>Chagua Bidhaa</label>
+      <select name="product" class="form-control">
+        {% for product in products %}
+          <option value="{{ product.id }}">
+            {{ product.name }} - Stock: {{ product.inventory.quantity|default:"0" }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group mt-3">
+      <label>Idadi</label>
+      <input type="number" name="quantity" class="form-control" min="1" required>
+    </div>
+    <button type="submit" class="btn btn-success mt-3">Uza</button>
+  </form>
+</div>
+{% endblock %}

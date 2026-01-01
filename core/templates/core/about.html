@@ -1,0 +1,556 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}About Us - PatriceTech{% endblock %}
+
+{% block extra_css %}
+<style>
+    .about-hero {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .about-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("{% static 'images/hero-product.jpg' %}") repeat;
+        opacity: 0.1;
+    }
+
+    .value-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+        padding: 2rem;
+        text-align: center;
+        transition: var(--transition);
+        border: none;
+        height: 100%;
+    }
+
+    .value-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .value-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 2rem;
+    }
+
+    .team-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        border: none;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .team-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .team-image {
+        height: 280px;
+        object-fit: cover;
+        transition: var(--transition);
+    }
+
+    .team-card:hover .team-image {
+        transform: scale(1.05);
+    }
+
+    .stats-section {
+        background: linear-gradient(135deg, var(--dark-color) 0%, #34495e 100%);
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 2rem 1rem;
+    }
+
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fff, #e3f2fd);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .mission-vision-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        padding: 2.5rem;
+        height: 100%;
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .floating-element {
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: var(--primary-color);
+        border-radius: 2px;
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 2rem;
+        padding-left: 2rem;
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -2.5rem;
+        top: 0.5rem;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        border: 3px solid white;
+        box-shadow: 0 0 0 3px var(--primary-color);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Enhanced Hero Section -->
+<section class="about-hero text-white py-5">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h1 class="display-4 fw-bold mb-4">About PatriceTech</h1>
+                <p class="lead mb-4">Connecting Businesses to the Future Through Innovative Technology Solutions</p>
+                <p class="mb-4">Welcome to PatriceTech - Your trusted partner in digital transformation since 2023. We bridge the gap between traditional business and cutting-edge technology.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <span class="badge bg-light text-primary p-2"><i class="fas fa-check me-1"></i>Innovative Solutions</span>
+                    <span class="badge bg-light text-primary p-2"><i class="fas fa-check me-1"></i>Expert Team</span>
+                    <span class="badge bg-light text-primary p-2"><i class="fas fa-check me-1"></i>24/7 Support</span>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="floating-element">
+                    <img src="{% static 'images/hero-product.jpg' %}" alt="About PatriceTech" class="img-fluid" style="max-height: 400px;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section text-white py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <div class="stat-number" data-count="50">0</div>
+                    <p class="mb-0 text-light">Projects Completed</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <div class="stat-number" data-count="25">0</div>
+                    <p class="mb-0 text-light">Happy Clients</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <div class="stat-number" data-count="3">0</div>
+                    <p class="mb-0 text-light">Years Experience</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <div class="stat-number" data-count="24">0</div>
+                    <p class="mb-0 text-light">Team Members</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our Story Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center">
+           <div class="col-lg-6 mb-4 mb-lg-0">
+    <h2 class="display-5 fw-bold text-primary mb-4">Our Journey</h2>
+    <p class="lead mb-4">Founded in 2023, PatriceTech has been at the forefront of digital innovation, helping businesses transform through cutting-edge technology solutions across Tanzania.</p>
+    
+    <div class="timeline">
+        <!-- 2023 - Foundation -->
+        <div class="timeline-item">
+            <div class="timeline-badge">
+                <i class="fas fa-rocket"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="timeline-header">
+                    <h5 class="fw-bold text-primary mb-1">2023 - Foundation & Launch</h5>
+                    <span class="timeline-year">2023</span>
+                </div>
+                <p class="text-muted mb-0">
+                    Started with a bold vision to make advanced technology accessible to Tanzanian businesses. 
+                    Launched our first MVP and secured our initial client partnerships in Dar es Salaam.
+                </p>
+                <div class="timeline-achievements">
+                    <span class="achievement-badge">First Clients</span>
+                    <span class="achievement-badge">MVP Launch</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2024 - Growth -->
+        <div class="timeline-item">
+            <div class="timeline-badge">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="timeline-header">
+                    <h5 class="fw-bold text-primary mb-1">2024 - Rapid Growth & Expansion</h5>
+                    <span class="timeline-year">2024</span>
+                </div>
+                <p class="text-muted mb-0">
+                    Expanded our team from 5 to 15+ experts and diversified our service offerings. 
+                    Successfully served clients across retail, healthcare, and education sectors nationwide.
+                </p>
+                <div class="timeline-achievements">
+                    <span class="achievement-badge">Team Growth</span>
+                    <span class="achievement-badge">Sector Expansion</span>
+                    <span class="achievement-badge">National Reach</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2025 - Innovation -->
+        <div class="timeline-item">
+            <div class="timeline-badge">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="timeline-header">
+                    <h5 class="fw-bold text-primary mb-1">2025 - Innovation & Recognition</h5>
+                    <span class="timeline-year">2025</span>
+                </div>
+                <p class="text-muted mb-0">
+                    Launched cutting-edge AI and machine learning solutions for local businesses. 
+                    Achieved remarkable success by winning 3rd place in the prestigious TCRA Hackathon 
+                    for our innovative postal transformation solution powered by machine learning and AI.
+                </p>
+                <div class="timeline-achievements">
+                    <span class="achievement-badge award">TCRA Hackathon 3rd Place</span>
+                    <span class="achievement-badge">AI Solutions</span>
+                    <span class="achievement-badge">Industry Recognition</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2026 - Future -->
+        <div class="timeline-item">
+            <div class="timeline-badge">
+                <i class="fas fa-globe-africa"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="timeline-header">
+                    <h5 class="fw-bold text-primary mb-1">2026 - East African Expansion</h5>
+                    <span class="timeline-year">Future</span>
+                </div>
+                <p class="text-muted mb-0">
+                    Planning regional expansion across East Africa. Developing innovative IoT solutions 
+                    and establishing partnerships with international tech companies to bring global 
+                    expertise to the local market.
+                </p>
+                <div class="timeline-achievements">
+                    <span class="achievement-badge future">Regional Expansion</span>
+                    <span class="achievement-badge future">IoT Innovation</span>
+                    <span class="achievement-badge future">Global Partnerships</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+            <div class="col-lg-6">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="mission-vision-card">
+                            <div class="value-icon">
+                                <i class="fas fa-bullseye"></i>
+                            </div>
+                            <h3 class="h4 fw-bold mb-3">Our Mission</h3>
+                            <p class="text-muted mb-0">To empower Tanzanian businesses through innovative, reliable, and scalable technology solutions that drive growth and digital transformation.</p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="mission-vision-card">
+                            <div class="value-icon">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <h3 class="h4 fw-bold mb-3">Our Vision</h3>
+                            <p class="text-muted mb-0">To be the most trusted technology partner for businesses across East Africa, recognized for excellence and innovation in digital solutions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Values Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-primary">Our Core Values</h2>
+            <p class="lead text-muted">The principles that guide everything we do</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h4 class="h5 fw-bold mb-3">Innovation</h4>
+                    <p class="text-muted">We constantly explore new technologies and approaches to deliver cutting-edge solutions that keep our clients ahead of the curve.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h4 class="h5 fw-bold mb-3">Integrity</h4>
+                    <p class="text-muted">We build trust through transparency, honesty, and delivering on our promises. Your success is our commitment.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h4 class="h5 fw-bold mb-3">Collaboration</h4>
+                    <p class="text-muted">We work as partners with our clients, fostering open communication and teamwork to achieve shared goals.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h4 class="h5 fw-bold mb-3">Excellence</h4>
+                    <p class="text-muted">We strive for the highest quality in everything we do, from code to customer service, ensuring exceptional results.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h4 class="h5 fw-bold mb-3">Passion</h4>
+                    <p class="text-muted">We love what we do. Our enthusiasm for technology and problem-solving drives us to deliver outstanding solutions.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h4 class="h5 fw-bold mb-3">Growth</h4>
+                    <p class="text-muted">We continuously learn and adapt, ensuring we stay at the forefront of technology while helping our clients grow.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-primary">Meet Our Team</h2>
+            <p class="lead text-muted">The talented professionals driving innovation at PatriceTech</p>
+        </div>
+        
+        {% if team %}
+        <div class="row g-4">
+            {% for member in team %}
+            <div class="col-lg-3 col-md-6">
+                <div class="team-card">
+                    {% if member.photo %}
+                    <img src="{{ member.photo.url }}" class="team-image w-100" alt="{{ member.name }}">
+                    {% else %}
+                    <div class="team-image bg-light d-flex align-items-center justify-content-center">
+                        <i class="fas fa-user fa-4x text-muted"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body text-center p-4">
+                        <h5 class="card-title fw-bold mb-1">{{ member.name }}</h5>
+                        <p class="text-primary mb-3">{{ member.position }}</p>
+                        <p class="card-text small text-muted">{{ member.bio|truncatewords:20 }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center pb-4">
+                        <div class="d-flex justify-content-center gap-3">
+                            {% if member.twitter %}
+                            <a href="{{ member.twitter }}" class="text-dark" target="_blank">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            {% endif %}
+                            {% if member.linkedin %}
+                            <a href="{{ member.linkedin }}" class="text-dark" target="_blank">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            {% endif %}
+                            {% if member.github %}
+                            <a href="{{ member.github }}" class="text-dark" target="_blank">
+                                <i class="fab fa-github"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Default Team Members (if no team data) -->
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="team-card">
+                    <div class="team-image bg-primary d-flex align-items-center justify-content-center">
+                        <i class="fas fa-user fa-4x text-white"></i>
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <h5 class="card-title fw-bold mb-1">Patrice M.</h5>
+                        <p class="text-primary mb-3">Founder & CEO</p>
+                        <p class="card-text small text-muted">Visionary leader with passion for technology and business innovation.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="team-card">
+                    <div class="team-image bg-success d-flex align-items-center justify-content-center">
+                        <i class="fas fa-user fa-4x text-white"></i>
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <h5 class="card-title fw-bold mb-1">Sarah J.</h5>
+                        <p class="text-primary mb-3">CTO</p>
+                        <p class="card-text small text-muted">Technical expert specializing in software architecture and development.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="team-card">
+                    <div class="team-image bg-warning d-flex align-items-center justify-content-center">
+                        <i class="fas fa-user fa-4x text-white"></i>
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <h5 class="card-title fw-bold mb-1">David K.</h5>
+                        <p class="text-primary mb-3">Lead Developer</p>
+                        <p class="card-text small text-muted">Full-stack developer with expertise in modern web technologies.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="team-card">
+                    <div class="team-image bg-info d-flex align-items-center justify-content-center">
+                        <i class="fas fa-user fa-4x text-white"></i>
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <h5 class="card-title fw-bold mb-1">Grace L.</h5>
+                        <p class="text-primary mb-3">UI/UX Designer</p>
+                        <p class="card-text small text-muted">Creative designer focused on user experience and interface design.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h2 class="display-6 fw-bold mb-3">Ready to Transform Your Business?</h2>
+                <p class="lead mb-0">Let's work together to create innovative solutions that drive your success.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{% url 'core:contact' %}" class="btn btn-light btn-lg px-4">
+                    <i class="fas fa-paper-plane me-2"></i>Get In Touch
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animated counter for stats
+    document.addEventListener('DOMContentLoaded', function() {
+        const counters = document.querySelectorAll('.stat-number');
+        const speed = 200;
+
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-count'));
+            const count = parseInt(counter.innerText);
+            const increment = target / speed;
+
+            const updateCount = () => {
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + increment);
+                    setTimeout(updateCount, 1);
+                } else {
+                    counter.innerText = target;
+                }
+            };
+
+            // Start counting when element is in viewport
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        updateCount();
+                        observer.unobserve(entry.target);
+                    }
+                });
+            });
+
+            observer.observe(counter);
+        });
+    });
+</script>
+{% endblock %}

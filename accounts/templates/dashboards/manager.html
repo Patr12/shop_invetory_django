@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Manager Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Manager Dashboard</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Products</h5>
+                <p class="card-text display-4">{{ product_count }}</p>
+                <a href="{% url 'inventory2:product_manage_list' %}" class="text-white">View Products</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Orders Today</h5>
+                <p class="card-text display-4">{{ today_orders }}</p>
+                <a href="{% url 'orders:order_list' %}" class="text-white">View Orders</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Low Stock</h5>
+                <p class="card-text display-4">{{ low_stock }}</p>
+                <a href="{% url 'inventory2:report' %}" class="text-white">View Report</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New Row: Quick Actions (Shopkeeper style buttons) -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-lg p-3 rounded">
+            <h5 class="card-title">Sale Product</h5>
+            <p class="card-text">Sell products and generate invoices.</p>
+            <a href="{% url 'inventory2:new_sale' %}" class="btn btn-warning">Go</a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-lg p-3 rounded">
+            <h5 class="card-title">Manage Inventory</h5>
+            <p class="card-text">View current stock and details.</p>
+            <a href="{% url 'inventory2:manage_inventory' %}" class="btn btn-info">Go</a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-lg p-3 rounded">
+            <h5 class="card-title">Add Stock</h5>
+            <p class="card-text">Add new stock to products that are running low.</p>
+            <a href="{% url 'inventory2:add_inventory' %}" class="btn btn-dark">Go</a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-lg p-3 rounded">
+            <h5 class="card-title">Sales History</h5>
+            <p class="card-text">View all sales and stock movements.</p>
+            <a href="{% url 'inventory2:sales_history' %}" class="btn btn-danger">Go</a>
+        </div>
+    </div>
+</div>
+ <div class="col-md-3">
+        <div class="card shadow-lg p-3 rounded">
+            <h5 class="card-title">Sales History</h5>
+            <p class="card-text"> View Sales & Profit Chart.</p>
+            <a href="{% url 'inventory2:sales_report' %}" class="btn btn-danger">Go</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Orders</h5>
+            </div>
+            <div class="card-body">
+                <!-- Recent orders table -->
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Inventory Alerts</h5>
+            </div>
+            <div class="card-body">
+                <!-- Inventory alerts -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

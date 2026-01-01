@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Our Services - PatriceTech{% endblock %}
+
+{% block extra_css %}
+<style>
+    .services-hero {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .services-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("{% static 'images/hero-product.jpg' %}") repeat;
+        opacity: 0.1;
+    }
+
+    .service-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        border: none;
+        overflow: hidden;
+        height: 100%;
+        position: relative;
+    }
+
+    .service-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        transform: scaleX(0);
+        transition: var(--transition);
+    }
+
+    .service-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .service-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .service-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 1.8rem;
+        transition: var(--transition);
+    }
+
+    .service-card:hover .service-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .service-features {
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0;
+    }
+
+    .service-features li {
+        padding: 0.3rem 0;
+        color: var(--dark-color);
+        position: relative;
+        padding-left: 1.5rem;
+    }
+
+    .service-features li::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        color: var(--success-color);
+        font-weight: bold;
+    }
+
+    .service-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: var(--warning-color);
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .tech-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .tech-tag {
+        background: var(--light-color);
+        color: var(--dark-color);
+        padding: 0.2rem 0.6rem;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        border: 1px solid #e9ecef;
+    }
+
+    .cta-section {
+        background: linear-gradient(135deg, var(--dark-color) 0%, #34495e 100%);
+    }
+
+    .floating-element {
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .service-category {
+        background: rgba(46, 134, 171, 0.1);
+        border-radius: var(--border-radius);
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="services-hero text-white py-5">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h1 class="display-4 fw-bold mb-4">Our Services</h1>
+                <p class="lead mb-4">Comprehensive technology solutions designed to drive your business forward. From web development to AI integration, we've got you covered.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span>Custom Solutions</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span>24/7 Support</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span>Latest Technologies</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="floating-element">
+                    <img src="{% static 'images/hero-product.jpg' %}" alt="Our Services" class="img-fluid" style="max-height: 400px;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            {% for service in services %}
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card p-4">
+                    {% if service.is_popular %}
+                    <span class="service-badge">Most Popular</span>
+                    {% endif %}
+                    
+                    <div class="service-icon">
+                        <i class="{{ service.icon }}"></i>
+                    </div>
+                    
+                    <span class="service-category">{{ service.category }}</span>
+                    
+                    <h3 class="h4 fw-bold text-center mb-3">{{ service.title }}</h3>
+                    
+                    <p class="text-muted text-center mb-4">{{ service.description }}</p>
+                    
+                    <ul class="service-features">
+                        {% for feature in service.features %}
+                        <li>{{ feature }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    {% if service.technologies %}
+                    <div class="tech-stack">
+                        {% for tech in service.technologies %}
+                        <span class="tech-tag">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="text-center mt-4">
+                        <a href="" class="btn btn-primary">
+                            Learn More <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Default Services (if no services data) -->
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card p-4">
+                    <span class="service-badge">Most Popular</span>
+                    
+                    <div class="service-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    
+                    <span class="service-category">Web Development</span>
+                    
+                    <h3 class="h4 fw-bold text-center mb-3">Custom Web Applications</h3>
+                    
+                    <p class="text-muted text-center mb-4">Build scalable, responsive web applications tailored to your business needs using modern technologies.</p>
+                    
+                    <ul class="service-features">
+                        <li>Responsive Design</li>
+                        <li>Custom Backend Development</li>
+                        <li>Database Integration</li>
+                        <li>API Development</li>
+                        <li>Performance Optimization</li>
+                    </ul>
+
+                    <div class="tech-stack">
+                        <span class="tech-tag">Django</span>
+                        <span class="tech-tag">React</span>
+                        <span class="tech-tag">PostgreSQL</span>
+                        <span class="tech-tag">AWS</span>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="#" class="btn btn-primary">
+                            Learn More <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card p-4">
+                    <div class="service-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    
+                    <span class="service-category">Mobile Development</span>
+                    
+                    <h3 class="h4 fw-bold text-center mb-3">Mobile App Development</h3>
+                    
+                    <p class="text-muted text-center mb-4">Create powerful cross-platform mobile applications that provide seamless user experiences.</p>
+                    
+                    <ul class="service-features">
+                        <li>Cross-Platform Development</li>
+                        <li>Native iOS & Android</li>
+                        <li>UI/UX Design</li>
+                        <li>App Store Deployment</li>
+                        <li>Push Notifications</li>
+                    </ul>
+
+                    <div class="tech-stack">
+                        <span class="tech-tag">Flutter</span>
+                        <span class="tech-tag">React Native</span>
+                        <span class="tech-tag">Firebase</span>
+                        <span class="tech-tag">REST APIs</span>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="#" class="btn btn-primary">
+                            Learn More <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card p-4">
+                    <div class="service-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    
+                    <span class="service-category">AI & Machine Learning</span>
+                    
+                    <h3 class="h4 fw-bold text-center mb-3">AI Solutions</h3>
+                    
+                    <p class="text-muted text-center mb-4">Leverage artificial intelligence and machine learning to automate processes and gain insights from your data.</p>
+                    
+                    <ul class="service-features">
+                        <li>Machine Learning Models</li>
+                        <li>Predictive Analytics</li>
+                        <li>Natural Language Processing</li>
+                        <li>Computer Vision</li>
+                        <li>AI Integration</li>
+                    </ul>
+
+                    <div class="tech-stack">
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">TensorFlow</span>
+                        <span class="tech-tag">PyTorch</span>
+                        <span class="tech-tag">OpenCV</span>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="#" class="btn btn-primary">
+                            Learn More <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card p-4">
+                    <div class="service-icon">
+                        <i class="fas fa-cloud"></i>
+                    </div>
+                    
+                    <span class="service-category">Cloud Services</span>
+                    
+                    <h3 class="h4 fw-bold text-center mb-3">Cloud Solutions</h3>
+                    
+                    <p class="text-muted text-center mb-4">Migrate to the cloud and leverage scalable infrastructure for your applications and data storage.</p>
+                    
+                    <ul class="service-features">
+                        <li>Cloud Migration</li>
+                        <li>Server Management</li>
+                        <li>DevOps Implementation</li>
+                        <li>Scalable Infrastructure</li>
+                        <li>Cost Optimization</li>
+                    </ul>
+
+                    <div class="tech-stack">
+                        <span class="tech-tag">AWS</span>
+                        <span class="tech-tag">Docker</span>
+                        <span class="tech-tag">Kubernetes</span>
+                        <span class="tech-tag">CI/CD</span>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="#" class="btn btn-primary">
+                            Learn More <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card p-4">
+                    <div class="service-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    
+                    <span class="service-category">Security</span>
+                    
+                    <h3 class="h4 fw-bold text-center mb-3">Cybersecurity</h3>
+                    
+                    <p class="text-muted text-center mb-4">Protect your digital assets with comprehensive security solutions and best practices.</p>
+                    
+                    <ul class="service-features">
+                        <li>Security Audits</li>
+                        <li>Penetration Testing</li>
+                        <li>Data Encryption</li>
+                        <li>Security Monitoring</li>
+                        <li>Compliance</li>
+                    </ul>
+
+                    <div class="tech-stack">
+                        <span class="tech-tag">SSL/TLS</span>
+                        <span class="tech-tag">OAuth</span>
+                        <span class="tech-tag">Encryption</span>
+                        <span class="tech-tag">Security Headers</span>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="#" class="btn btn-primary">
+                            Learn More <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card p-4">
+                    <div class="service-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    
+                    <span class="service-category">Consulting</span>
+                    
+                    <h3 class="h4 fw-bold text-center mb-3">IT Consulting</h3>
+                    
+                    <p class="text-muted text-center mb-4">Strategic technology consulting to help you make informed decisions and optimize your IT infrastructure.</p>
+                    
+                    <ul class="service-features">
+                        <li>Technology Strategy</li>
+                        <li>System Architecture</li>
+                        <li>Digital Transformation</li>
+                        <li>Process Optimization</li>
+                        <li>Technical Advisory</li>
+                    </ul>
+
+                    <div class="text-center mt-4">
+                        <a href="#" class="btn btn-primary">
+                            Learn More <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Process Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-primary">Our Process</h2>
+            <p class="lead text-muted">How we deliver exceptional results for our clients</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="service-icon mx-auto">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h4 class="h5 mt-3">Discovery</h4>
+                    <p class="text-muted">We understand your business needs and define project requirements</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="service-icon mx-auto">
+                        <i class="fas fa-pencil-ruler"></i>
+                    </div>
+                    <h4 class="h5 mt-3">Design</h4>
+                    <p class="text-muted">Create user-centric designs and technical architecture</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="service-icon mx-auto">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h4 class="h5 mt-3">Development</h4>
+                    <p class="text-muted">Build robust solutions using best practices and modern technologies</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="service-icon mx-auto">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h4 class="h5 mt-3">Deployment</h4>
+                    <p class="text-muted">Launch and maintain your solution with ongoing support</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h2 class="display-6 fw-bold mb-3">Ready to Start Your Project?</h2>
+                <p class="lead mb-0">Let's discuss how we can help you achieve your business goals with the right technology solutions.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{% url 'core:contact' %}" class="btn btn-light btn-lg px-4">
+                    <i class="fas fa-paper-plane me-2"></i>Get Started
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,526 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} - Product Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-detail-hero {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        padding: 3rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .product-detail-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("{% static 'images/pattern.svg' %}") repeat;
+        opacity: 0.1;
+    }
+
+    .detail-card {
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        border: none;
+        transition: var(--transition);
+    }
+
+    .detail-card:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    .qr-code-container {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: var(--radius);
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .stock-badge {
+        font-size: 1.1rem;
+        padding: 0.5rem 1rem;
+    }
+
+    .info-row {
+        padding: 1rem 0;
+        border-bottom: 1px solid #f0f0f0;
+        transition: var(--transition);
+    }
+
+    .info-row:hover {
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .movement-table {
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+
+    .movement-table th {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        font-weight: 600;
+    }
+
+    .action-buttons .btn {
+        border-radius: 50px;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+    }
+
+    .status-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 0.5rem;
+    }
+
+    .status-active {
+        background: var(--success-color);
+    }
+
+    .status-inactive {
+        background: var(--danger-color);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="product-detail-hero text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-white">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'inventory2:product_list' %}" class="text-white">Products</a></li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">{{ product.name }}</li>
+                    </ol>
+                </nav>
+                <h1 class="display-5 fw-bold mb-3">{{ product.name }}</h1>
+                <p class="lead mb-4 opacity-75">{{ product.description|truncatewords:20|default:"No description available" }}</p>
+                
+                <!-- Quick Actions - FIXED URLs -->
+                <div class="d-flex flex-wrap gap-3 action-buttons">
+                    {% if perms.inventory2.change_product %}
+                    <a href="{% url 'inventory2:product_update' product.id %}" 
+                       class="btn btn-light btn-glow">
+                        <i class="fas fa-edit me-2"></i> Edit Product
+                    </a>
+                    {% endif %}
+                    
+                    <a href="{% url 'inventory2:product_list' %}" 
+                       class="btn btn-outline-light btn-glow">
+                        <i class="fas fa-arrow-left me-2"></i> Back to Products
+                    </a>
+                    
+                    {% if product.is_active %}
+                    <span class="btn btn-success">
+                        <span class="status-indicator status-active"></span>
+                        Active
+                    </span>
+                    {% else %}
+                    <span class="btn btn-secondary">
+                        <span class="status-indicator status-inactive"></span>
+                        Inactive
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            <di class="col-md-4 text-center">
+                <div class="qr-code-container">
+                    {% if product.qr_code %}
+                    <img src="{{ product.qr_code.url }}" 
+                         class="img-fluid rounded shadow-sm mb-3" 
+                         alt="QR Code"
+                         style="max-width: 200px;">
+                    <p class="text-muted mb-3">Scan QR Code for product details</p>
+                    {% else %}
+                    <div class="mb-4">
+                        <i class="fas fa-qrcode fa-4x text-muted mb-3"></i>
+                        <p class="text-muted">No QR Code Generated</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- FIXED: Added proper form for QR generation -->
+                      <!-- SIMPLIFIED: Use modal trigger directly -->
+        <button class="btn btn-primary btn-glow" 
+                data-bs-toggle="modal" 
+                data-bs-target="#qrModal">
+            <i class="fas fa-qr-code me-2"></i>
+            {% if product.qr_code %}Regenerate{% else %}Generate{% endif %} QR
+        </button>
+                </div>
+            </di>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Left Column - Product Information -->
+            <div class="col-lg-8">
+                <!-- Basic Information Card -->
+                <div class="detail-card p-4 mb-4">
+                    <h3 class="h4 fw-bold text-primary mb-4">
+                        <i class="fas fa-info-circle me-2"></i>Product Information
+                    </h3>
+                    
+                    <!-- Your existing info rows remain the same -->
+                    <div class="info-row">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <strong class="text-dark">Description:</strong>
+                            </div>
+                            <div class="col-sm-8">
+                                <p class="mb-0">{{ product.description|linebreaks|default:"No description provided" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ... other info rows ... -->
+                </div>
+
+                <!-- Stock Movements Card -->
+                <div class="detail-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="h4 fw-bold text-primary">
+                            <i class="fas fa-exchange-alt me-2"></i>Stock Movements
+                        </h3>
+                        <span class="badge bg-primary">{{ stock_movements|length }} records</span>
+                    </div>
+
+                    {% if stock_movements %}
+                    <div class="table-responsive">
+                        <table class="table table-hover movement-table">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Movement Type</th>
+                                    <th>Quantity</th>
+                                    <th>Reference</th>
+                                    <th>User</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for movement in stock_movements %}
+                                <tr>
+                                    <td>
+                                        <small class="text-muted">{{ movement.created_at|date:"M d, Y" }}</small>
+                                        <br>
+                                        <small>{{ movement.created_at|date:"H:i" }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if movement.movement_type == 'IN' %}bg-success
+                                            {% elif movement.movement_type == 'OUT' %}bg-danger
+                                            {% else %}bg-info{% endif %}">
+                                            <i class="fas 
+                                                {% if movement.movement_type == 'IN' %}fa-arrow-down
+                                                {% elif movement.movement_type == 'OUT' %}fa-arrow-up
+                                                {% else %}fa-sync{% endif %} me-1"></i>
+                                            {{ movement.get_movement_type_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong class="{% if movement.movement_type == 'IN' %}text-success{% else %}text-danger{% endif %}">
+                                            {% if movement.movement_type == 'IN' %}+{% else %}-{% endif %}{{ movement.quantity }}
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ movement.reference|default:"-" }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-2"
+                                                 style="width: 30px; height: 30px;">
+                                                <i class="fas fa-user text-white" style="font-size: 0.8rem;"></i>
+                                            </div>
+                                            <small>{{ movement.created_by.username }}</small>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-exchange-alt fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No Stock Movements</h5>
+                        <p class="text-muted">No inventory movements recorded for this product yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Column - Inventory & Quick Actions -->
+            <div class="col-lg-4">
+                <!-- Inventory Status Card -->
+                <div class="detail-card p-4 mb-4">
+                    <h3 class="h4 fw-bold text-primary mb-4">
+                        <i class="fas fa-boxes me-2"></i>Inventory Status
+                    </h3>
+
+                    <div class="text-center mb-4">
+                        {% with quantity=product.inventory.quantity|default:0 %}
+                        <div class="mb-3">
+                            <h2 class="display-4 fw-bold 
+                                {% if quantity == 0 %}text-danger
+                                {% elif quantity <= product.reorder_level %}text-warning
+                                {% else %}text-success{% endif %}">
+                                {{ quantity }}
+                            </h2>
+                            <p class="text-muted mb-0">Current Stock</p>
+                        </div>
+
+                        <div class="stock-badge badge 
+                            {% if quantity == 0 %}bg-danger
+                            {% elif quantity <= product.reorder_level %}bg-warning text-dark
+                            {% else %}bg-success{% endif %}">
+                            {% if quantity == 0 %}
+                            <i class="fas fa-times-circle me-1"></i> Out of Stock
+                            {% elif quantity <= product.reorder_level %}
+                            <i class="fas fa-exclamation-triangle me-1"></i> Low Stock
+                            {% else %}
+                            <i class="fas fa-check-circle me-1"></i> In Stock
+                            {% endif %}
+                        </div>
+                        {% endwith %}
+                    </div>
+
+                    <div class="info-row">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong class="text-dark">Reorder Level:</strong>
+                            </div>
+                            <div class="col-6 text-end">
+                                <span class="fw-semibold">{{ product.reorder_level }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong class="text-dark">Last Restocked:</strong>
+                            </div>
+                            <div class="col-6 text-end">
+                                <small class="text-muted">
+                                    {{ product.inventory.last_restocked|date:"M d, Y"|default:"Never" }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong class="text-dark">Location:</strong>
+                            </div>
+                            <div class="col-6 text-end">
+                                <span class="badge bg-secondary">{{ product.inventory.location|default:"Not set" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Card - FIXED URLs  {% url 'inventory2:product_update' product.id %}-->
+                <div class="detail-card p-4">
+                    <h3 class="h4 fw-bold text-primary mb-4">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h3>
+                    
+                    <div class="d-grid gap-2">
+                        {% if perms.inventory2.change_product %}
+                        <a href="" 
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i> Edit Product
+                        </a>
+                        {% endif %}
+                        
+                        <a href="{% url 'inventory2:product_list' %}" 
+                           class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i> Back to List
+                        </a>
+                        
+                        <!-- Check if add to cart URL exists -->
+                        {% url 'core:add_to_cart' product.id as add_to_cart_url %}
+                        {% if add_to_cart_url %}
+                        <a href="{{ add_to_cart_url }}" 
+                           class="btn btn-success">
+                            <i class="fas fa-cart-plus me-2"></i> Add to Cart
+                        </a>
+                        {% else %}
+                        <button class="btn btn-secondary" disabled>
+                            <i class="fas fa-cart-plus me-2"></i> Add to Cart (Not Available)
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- QR Code Modal - FIXED -->
+<div class="modal fade" id="qrModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-qr-code me-2"></i>Generate QR Code
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-qrcode fa-3x text-primary mb-3"></i>
+                    <p class="text-muted">Generate a QR code for quick product access and inventory management.</p>
+                </div>
+                <form method="post" action="{% url 'inventory2:generate_qr' product.id %}">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-glow">
+                            <i class="fas fa-bolt me-2"></i> Generate QR Code
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Function to handle QR code generation
+    function generateQRCode() {
+        const form = document.getElementById('qrForm');
+        const formData = new FormData(form);
+        
+        // Show loading state
+        const button = form.querySelector('button');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Generating...';
+        button.disabled = true;
+        
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Reload page to show new QR code
+                window.location.reload();
+            } else {
+                alert('Error generating QR code: ' + (data.error || 'Unknown error'));
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error generating QR code');
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
+    }
+    
+    // Function to handle add to cart with feedback
+    function addToCart(productId) {
+        const url = "{% url 'core:add_to_cart' 0 %}".replace('0', productId);
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show success message
+                showAlert('Product added to cart successfully!', 'success');
+                // Update cart count if needed
+                updateCartCount(data.cart_count);
+            } else {
+                showAlert('Error adding product to cart: ' + data.error, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAlert('Error adding product to cart', 'danger');
+        });
+    }
+    
+    // Helper function to show alerts
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.querySelector('main').prepend(alertDiv);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 5000);
+    }
+    
+    // Helper function to update cart count
+    function updateCartCount(count) {
+        const cartCount = document.getElementById('cart-count');
+        if (cartCount) {
+            cartCount.textContent = count;
+        }
+    }
+    
+    // Add click handlers for better UX
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add loading states to all buttons
+        const buttons = document.querySelectorAll('a.btn, button.btn');
+        buttons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                if (this.href || this.type === 'submit') {
+                    // Add loading state for links and submit buttons
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Loading...';
+                    this.disabled = true;
+                    
+                    // Reset after 3 seconds in case of error
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.disabled = false;
+                    }, 3000);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

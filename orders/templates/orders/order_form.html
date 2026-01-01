@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} Order{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{% if form.instance.pk %}Edit{% else %}Create{% endif %} Order</h1>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Customer Information</h5>
+                </div>
+                <div class="card-body">
+                    {{ form.customer }}
+                    {{ form.shipping_address }}
+                    {{ form.notes }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Order Items</h5>
+                </div>
+                <div class="card-body">
+                    {{ formset.management_form }}
+                    
+                    <div class="table-responsive">
+                        <table class="table" id="order-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Subtotal</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for form in formset %}
+                                <tr class="order-item-row">
+                                    <td>{{ form.product }}</td>
+                                    <td>{{ form.instance.unit_price|default:"0.00" }}</td>
+                                    <td>{{ form.quantity }}</td>
+                                    <td>{{ form.instance.subtotal|default:"0.00" }}</td>
+                                    <td>{% if form.instance.pk %}{{ form.DELETE }}{% endif %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                    <td id="order-total">0.00</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="add-item">
+                        <i class="bi bi-plus"></i> Add Item
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+        <a href="{% if form.instance.pk %}{% url 'orders:order_detail' form.instance.pk %}{% else %}{% url 'orders:order_list' %}{% endif %}" 
+           class="btn btn-outline-secondary me-md-2">
+            Cancel
+        </a>
+        <button type="submit" class="btn btn-primary">
+            {% if form.instance.pk %}Update{% else %}Create{% endif %} Order
+        </button>
+    </div>
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add new item row
+    document.getElementById('add-item').addEventListener('click', function() {
+        // Implementation for adding new item rows dynamically
+    });
+    
+    // Calculate totals when quantity changes
+    document.querySelectorAll('.order-item-row input[name$="-quantity"]').forEach(function(input) {
+        input.addEventListener('change', calculateTotals);
+    });
+    
+    function calculateTotals() {
+        // Implementation for calculating order totals
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Sales & Profit Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Sales & Profit Report</h1>
+        <form method="get" class="d-flex">
+            <label for="period" class="me-2 mt-1">Timeframe:</label>
+            <select name="period" id="period" class="form-select me-2" onchange="this.form.submit()">
+                <option value="day" {% if period == 'day' %}selected{% endif %}>Daily</option>
+                <option value="week" {% if period == 'week' %}selected{% endif %}>Weekly</option>
+                <option value="month" {% if period == 'month' %}selected{% endif %}>Monthly</option>
+                <option value="year" {% if period == 'year' %}selected{% endif %}>Yearly</option>
+            </select>
+        </form>
+    </div>
+
+    <!-- Chart -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <canvas id="salesChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <!-- Summary Table -->
+    <div class="row">
+        <div class="col-md-12">
+            <h4>Summary Table</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Period</th>
+                            <th>Total Quantity Sold</th>
+                            <th>Total Sales ($)</th>
+                            <th>Total Cost ($)</th>
+                            <th>Total Profit ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in data_list %}
+                        <tr>
+                            <td>{{ d.label }}</td>
+                            <td>{{ d.total_quantity }}</td>
+                            <td>{{ d.total_sales|floatformat:2 }}</td>
+                            <td>{{ d.total_cost|floatformat:2 }}</td>
+                            <td>{{ d.total_profit|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('salesChart').getContext('2d');
+
+const labels = [
+    {% for d in data_list %}'{{ d.label }}',{% endfor %}
+];
+
+const totalSales = [
+    {% for d in data_list %}{{ d.total_sales }},{% endfor %}
+];
+
+const totalProfit = [
+    {% for d in data_list %}{{ d.total_profit }},{% endfor %}
+];
+
+const totalCost = [
+    {% for d in data_list %}{{ d.total_cost }},{% endfor %}
+];
+
+const salesChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [
+            {
+                label: 'Total Sales',
+                data: totalSales,
+                borderColor: 'blue',
+                backgroundColor: 'rgba(0,123,255,0.1)',
+                fill: true,
+                tension: 0.3
+            },
+            {
+                label: 'Total Profit',
+                data: totalProfit,
+                borderColor: 'green',
+                backgroundColor: 'rgba(40,167,69,0.1)',
+                fill: true,
+                tension: 0.3
+            },
+            {
+                label: 'Total Cost',
+                data: totalCost,
+                borderColor: 'red',
+                backgroundColor: 'rgba(220,53,69,0.1)',
+                fill: true,
+                tension: 0.3
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'top' },
+            tooltip: { mode: 'index', intersect: false }
+        },
+        interaction: { mode: 'nearest', axis: 'x', intersect: false },
+        scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Amount ($)' } },
+            x: { title: { display: true, text: 'Period' } }
+        }
+    }
+});
+</script>
+{% endblock %}

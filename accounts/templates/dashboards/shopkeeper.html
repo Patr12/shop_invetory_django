@@ -1,0 +1,468 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Shopkeeper Dashboard - PatriceTech{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-hero {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        padding: 3rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("{% static 'images/pattern.svg' %}") repeat;
+        opacity: 0.1;
+    }
+
+    .dashboard-card {
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        border: none;
+        transition: var(--transition);
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .dashboard-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-primary);
+    }
+
+    .card-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .stats-card {
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        border-left: 4px solid;
+        padding: 1.5rem;
+    }
+
+    .stats-card.sales { border-left-color: var(--success-color); }
+    .stats-card.products { border-left-color: var(--primary-color); }
+    .stats-card.orders { border-left-color: var(--warning-color); }
+    .stats-card.customers { border-left-color: var(--info-color); }
+
+    .quick-actions {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: var(--radius);
+        color: white;
+    }
+
+    .action-btn {
+        border-radius: 50px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: var(--transition);
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+     .bg-purple {
+        background-color: #6f42c1 !important;
+    }
+    
+    .text-purple {
+        color: #6f42c1 !important;
+    }
+    
+    .btn-purple {
+        background-color: #6f42c1;
+        border-color: #6f42c1;
+        color: white;
+    }
+    
+    .btn-purple:hover {
+        background-color: #5a32a3;
+        border-color: #5a32a3;
+        color: white;
+    }
+    
+    .btn-outline-purple {
+        color: #6f42c1;
+        border-color: #6f42c1;
+    }
+    
+    .btn-outline-purple:hover {
+        background-color: #6f42c1;
+        border-color: #6f42c1;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="dashboard-hero text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-white">Home</a></li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">Shopkeeper Dashboard</li>
+                    </ol>
+                </nav>
+                <h1 class="display-4 fw-bold mb-3">Shopkeeper Dashboard</h1>
+                <p class="lead mb-4 opacity-75">
+                    Welcome back, {{ user.username }}! Manage your store efficiently with all the tools you need.
+                </p>
+                
+                <!-- Quick Stats -->
+                <div class="row">
+                    <div class="col-auto">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-chart-line fa-2x me-3 opacity-75"></i>
+                            <div>
+                                <h3 class="fw-bold mb-0">0</h3>
+                                <small class="opacity-75">Today's Sales</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-shopping-cart fa-2x me-3 opacity-75"></i>
+                            <div>
+                                <h3 class="fw-bold mb-0">0</h3>
+                                <small class="opacity-75">Pending Orders</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-boxes fa-2x me-3 opacity-75"></i>
+                            <div>
+                                <h3 class="fw-bold mb-0">0</h3>
+                                <small class="opacity-75">Low Stock Items</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="bg-white bg-opacity-10 rounded-3 p-4">
+                    <i class="fas fa-store fa-4x mb-3 opacity-75"></i>
+                    <p class="mb-0 opacity-75">Your complete store management solution</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Stats Section -->
+<section class="py-4">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card sales">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-dollar-sign fa-2x text-success"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h4 class="fw-bold mb-0">Tsh 0</h4>
+                            <small class="text-muted">Today's Revenue</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card products">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-cube fa-2x text-primary"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h4 class="fw-bold mb-0">0</h4>
+                            <small class="text-muted">Total Products</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card orders">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-shopping-bag fa-2x text-warning"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h4 class="fw-bold mb-0">0</h4>
+                            <small class="text-muted">New Orders</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card customers">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-users fa-2x text-info"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h4 class="fw-bold mb-0">0</h4>
+                            <small class="text-muted">Active Customers</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Dashboard Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Left Column - Main Actions -->
+            <div class="col-lg-8">
+                <div class="row g-4">
+                    <!-- Product Management -->
+                    <div class="col-md-6">
+                        <div class="dashboard-card p-4">
+                            <div class="card-icon bg-primary bg-opacity-10 text-primary">
+                                <i class="fas fa-cubes"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2">Manage Products</h5>
+                            <p class="text-muted mb-3">Add, edit, or manage your shop products and inventory.</p>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'inventory2:product_list' %}" class="btn btn-primary action-btn flex-grow-1">
+                                    <i class="fas fa-boxes me-2"></i> View Products
+                                </a>
+                                <a href="{% url 'inventory2:product_add' %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-plus"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sales & Orders -->
+                    <div class="col-md-6">
+                        <div class="dashboard-card p-4">
+                            <div class="card-icon bg-success bg-opacity-10 text-success">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2">Sales & Orders</h5>
+                            <p class="text-muted mb-3">Process sales and manage customer orders efficiently.</p>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'inventory2:new_sale' %}" class="btn btn-success action-btn">
+                                    <i class="fas fa-cash-register me-2"></i> New Sale
+                                </a>
+                                <a href="{% url 'orders:manage_orders' %}" class="btn btn-outline-success">
+                                    <i class="fas fa-list-alt me-2"></i> Manage Orders
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inventory Management -->
+                    <div class="col-md-6">
+                        <div class="dashboard-card p-4">
+                            <div class="card-icon bg-info bg-opacity-10 text-info">
+                                <i class="fas fa-warehouse"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2">Inventory Management</h5>
+                            <p class="text-muted mb-3">Track stock levels and manage your inventory efficiently.</p>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'inventory2:manage_inventory' %}" class="btn btn-info action-btn">
+                                    <i class="fas fa-clipboard-list me-2"></i> View Inventory
+                                </a>
+                                <a href="{% url 'inventory2:add_inventory' %}" class="btn btn-outline-info">
+                                    <i class="fas fa-plus-circle me-2"></i> Add Stock
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sales Analytics -->
+                    <div class="col-md-6">
+                        <div class="dashboard-card p-4">
+                            <div class="card-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2">Sales Analytics</h5>
+                            <p class="text-muted mb-3">View sales history and analyze your business performance.</p>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'inventory2:sales_history' %}" class="btn btn-warning action-btn">
+                                    <i class="fas fa-history me-2"></i> Sales History
+                                </a>
+                                <button class="btn btn-outline-warning" disabled>
+                                    <i class="fas fa-chart-line me-2"></i> Reports
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Management -->
+                    <div class="col-md-6">
+                        <div class="dashboard-card p-4">
+                            <div class="card-icon bg-purple bg-opacity-10 text-purple">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2">Customer Management</h5>
+                            <p class="text-muted mb-3">Manage customer information and view purchase history.</p>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-purple action-btn" disabled>
+                                    <i class="fas fa-user-friends me-2"></i> View Customers
+                                </button>
+                                <button class="btn btn-outline-purple" disabled>
+                                    <i class="fas fa-comments me-2"></i> Customer Support
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Store Settings -->
+                    <div class="col-md-6">
+                        <div class="dashboard-card p-4">
+                            <div class="card-icon bg-secondary bg-opacity-10 text-secondary">
+                                <i class="fas fa-cog"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2">Store Settings</h5>
+                            <p class="text-muted mb-3">Configure your store settings and preferences.</p>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'accounts:profile' %}" class="btn btn-secondary action-btn">
+                                    <i class="fas fa-user-cog me-2"></i> Profile Settings
+                                </a>
+                                <button class="btn btn-outline-secondary" disabled>
+                                    <i class="fas fa-store me-2"></i> Store Setup
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+           <!-- Right Column - Quick Actions & Recent Activity -->
+<div class="col-lg-4">
+    <!-- Quick Actions -->
+    <div class="quick-actions p-4 mb-4">
+        <h5 class="fw-bold text-white mb-4">
+            <i class="fas fa-bolt me-2"></i>Quick Actions
+        </h5>
+        <div class="d-grid gap-2">
+            <a href="{% url 'inventory2:new_sale' %}" class="btn btn-light action-btn">
+                <i class="fas fa-plus me-2"></i> Quick Sale
+            </a>
+            <a href="{% url 'inventory2:product_add' %}" class="btn btn-light action-btn">
+                <i class="fas fa-cube me-2"></i> Add Product
+            </a>
+            <a href="{% url 'inventory2:add_inventory' %}" class="btn btn-light action-btn">
+                <i class="fas fa-box me-2"></i> Restock
+            </a>
+            <a href="{% url 'orders:manage_orders' %}" class="btn btn-light action-btn">
+                <i class="fas fa-tasks me-2"></i> Process Orders
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Activity with fixed container -->
+    <div class="dashboard-card p-4 mb-4" style="max-height: 300px; display: flex; flex-direction: column;">
+        <h5 class="fw-bold text-dark mb-3">
+            <i class="fas fa-clock me-2 text-primary"></i>Recent Activity
+        </h5>
+        
+        <div class="activity-container flex-grow-1" style="max-height: 180px; overflow-y: auto;">
+            <div class="activity-item d-flex align-items-center mb-3">
+                <div class="flex-shrink-0">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-2">
+                        <i class="fas fa-shopping-cart text-primary"></i>
+                    </div>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <p class="mb-0 small fw-semibold">New order received</p>
+                    <small class="text-muted">2 minutes ago</small>
+                </div>
+            </div>
+
+            <div class="activity-item d-flex align-items-center mb-3">
+                <div class="flex-shrink-0">
+                    <div class="bg-success bg-opacity-10 rounded-circle p-2">
+                        <i class="fas fa-cube text-success"></i>
+                    </div>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <p class="mb-0 small fw-semibold">Product added to inventory</p>
+                    <small class="text-muted">1 hour ago</small>
+                </div>
+            </div>
+
+            <div class="activity-item d-flex align-items-center mb-3">
+                <div class="flex-shrink-0">
+                    <div class="bg-warning bg-opacity-10 rounded-circle p-2">
+                        <i class="fas fa-exclamation-triangle text-warning"></i>
+                    </div>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <p class="mb-0 small fw-semibold">Low stock alert</p>
+                    <small class="text-muted">3 hours ago</small>
+                </div>
+            </div>
+
+            <div class="activity-item d-flex align-items-center">
+                <div class="flex-shrink-0">
+                    <div class="bg-info bg-opacity-10 rounded-circle p-2">
+                        <i class="fas fa-user text-info"></i>
+                    </div>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <p class="mb-0 small fw-semibold">New customer registered</p>
+                    <small class="text-muted">5 hours ago</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-2 pt-2 border-top">
+            <a href="#" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-history me-2"></i> View All Activity
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="dashboard-card p-4">
+                            <div class="card-icon bg-secondary bg-opacity-10 text-secondary">
+                                <i class="fas fa-headset me-2 text-primary"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2">Need Help?</h5>
+                            <p class="text-muted mb-3">  Our support team is here to help you with any issues.</p>
+            <div class="d-grid gap-2">
+                                <a href="" class="btn btn-secondary action-btn">
+                                    <i class="fas fa-envelope me-2"></i> Contact Support
+                                </a>
+                                <button class="btn btn-outline-secondary" disabled>
+                                    <i class="fas fa-book me-2"></i> Documentation
+                                </button>
+            </div>
+        </div>
+    </div>
+    {% endblock %}

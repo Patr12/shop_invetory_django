@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Update Order Status{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Update Status - Order #{{ order.id }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="status" class="form-label">Status</label>
+            <select name="status" class="form-control">
+                {% for key, value in order.ORDER_STATUS %}
+                <option value="{{ key }}" {% if key == order.status %}selected{% endif %}>
+                    {{ value }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-success">Update</button>
+        <a href="{% url 'orders:manage_orders' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

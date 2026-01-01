@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Report{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Inventory Report</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">Low Stock Items (≤ Reorder Level)</h5>
+            </div>
+            <div class="card-body">
+                {% if low_stock %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th>Current</th>
+                                <th>Reorder</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in low_stock %}
+                            <tr>
+                                <td><a href="{% url 'inventory2:product_detail' product.id %}">{{ product.name }}</a></td>
+                                <td>{{ product.sku }}</td>
+                                <td>{{ product.inventory.quantity }}</td>
+                                <td>{{ product.reorder_level }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted">No low stock items</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Out of Stock Items</h5>
+            </div>
+            <div class="card-body">
+                {% if out_of_stock %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th>Last Movement</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in out_of_stock %}
+                            <tr>
+                                <td><a href="{% url 'inventory:product_detail' product.id %}">{{ product.name }}</a></td>
+                                <td>{{ product.sku }}</td>
+                                <td>{{ product.inventory.last_restocked|date:"M d, Y"|default:"Never" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted">No out of stock items</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Stock Value by Category</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Product Count</th>
+                        <th>Total Stock</th>
+                        <th>Total Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories_with_value %}
+                    <tr>
+                        <td>{{ category.name }}</td>
+                        <td>{{ category.product_count }}</td>
+                        <td>{{ category.total_stock }}</td>
+                        <td>${{ category.total_value|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

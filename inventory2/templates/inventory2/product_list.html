@@ -1,0 +1,554 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Products Inventory - PatriceTech{% endblock %}
+
+{% block extra_css %}
+<style>
+    .products-hero {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        padding: 2rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .products-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("{% static 'images/pattern.svg' %}") repeat;
+        opacity: 0.1;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        border: none;
+        transition: var(--transition);
+        overflow: hidden;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .product-image {
+        height: 200px;
+        object-fit: cover;
+        transition: var(--transition);
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.05);
+    }
+
+    .stats-card {
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .filter-card {
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        border: none;
+    }
+
+    .action-buttons .btn {
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        font-weight: 500;
+    }
+
+    .stock-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 0.5rem;
+    }
+
+    .stock-high { background: var(--success-color); }
+    .stock-low { background: var(--warning-color); }
+    .stock-out { background: var(--danger-color); }
+
+    .search-box {
+        border-radius: 50px;
+        padding: 0.75rem 1.5rem;
+        border: 2px solid #e9ecef;
+        transition: var(--transition);
+    }
+
+    .search-box:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(46, 134, 171, 0.25);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="products-hero text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-white">Home</a></li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">Products Inventory</li>
+                    </ol>
+                </nav>
+                <h1 class="display-5 fw-bold mb-3">Products Inventory</h1>
+                <p class="lead mb-4 opacity-75">Manage and track all your products in one place</p>
+                
+                <!-- Quick Stats -->
+                <div class="row">
+                    <div class="col-auto">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-boxes fa-2x me-3 opacity-75"></i>
+                            <div>
+                                <h4 class="fw-bold mb-0">{{ products.paginator.count }}</h4>
+                                <small class="opacity-75">Total Products</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-layer-group fa-2x me-3 opacity-75"></i>
+                            <div>
+                                <h4 class="fw-bold mb-0">{{ categories.count }}</h4>
+                                <small class="opacity-75">Categories</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="bg-white bg-opacity-10 rounded-3 p-4">
+                    <i class="fas fa-cubes fa-4x mb-3 opacity-75"></i>
+                    <p class="mb-0 opacity-75">Complete inventory management system</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Filters Sidebar -->
+            <div class="col-lg-3">
+                <!-- Quick Stats -->
+                <div class="stats-card p-4 mb-4">
+                    <h5 class="fw-bold text-primary mb-3">
+                        <i class="fas fa-chart-bar me-2"></i>Inventory Overview
+                    </h5>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Total Products</small>
+                        <h4 class="fw-bold text-dark">{{ products.paginator.count }}</h4>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Active Categories</small>
+                        <h4 class="fw-bold text-dark">{{ categories.count }}</h4>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block">Last Updated</small>
+                        <small class="text-muted">Just now</small>
+                    </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="filter-card p-4">
+                    <h5 class="fw-bold text-primary mb-3">
+                        <i class="fas fa-filter me-2"></i>Filters
+                    </h5>
+                    
+                    <form method="get" id="filterForm">
+                        <!-- Search -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Search Products</label>
+                            <input type="text" 
+                                   name="search" 
+                                   class="form-control search-box" 
+                                   placeholder="Product name, SKU..."
+                                   value="{{ request.GET.search }}">
+                        </div>
+
+                        <!-- Category -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Category</label>
+                            <select name="category" class="form-select">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                <option value="{{ category.slug }}" 
+                                        {% if request.GET.category == category.slug %}selected{% endif %}>
+                                    {{ category.name }} ({{ category.products.count }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Stock Status -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Stock Status</label>
+                            <select name="stock_status" class="form-select">
+                                <option value="">All Status</option>
+                                <option value="in_stock" {% if request.GET.stock_status == 'in_stock' %}selected{% endif %}>In Stock</option>
+                                <option value="low_stock" {% if request.GET.stock_status == 'low_stock' %}selected{% endif %}>Low Stock</option>
+                                <option value="out_of_stock" {% if request.GET.stock_status == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+                            </select>
+                        </div>
+
+                        <!-- Sort By -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Sort By</label>
+                            <select name="sort" class="form-select">
+                                <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>Name A-Z</option>
+                                <option value="-name" {% if request.GET.sort == '-name' %}selected{% endif %}>Name Z-A</option>
+                                <option value="unit_price" {% if request.GET.sort == 'unit_price' %}selected{% endif %}>Price: Low to High</option>
+                                <option value="-unit_price" {% if request.GET.sort == '-unit_price' %}selected{% endif %}>Price: High to Low</option>
+                                <option value="-created_at" {% if not request.GET.sort %}selected{% endif %}>Newest First</option>
+                                <option value="created_at" {% if request.GET.sort == 'created_at' %}selected{% endif %}>Oldest First</option>
+                            </select>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i> Apply Filters
+                            </button>
+                            <a href="{% url 'inventory2:product_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-refresh me-2"></i> Reset
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="filter-card p-4 mt-4">
+                    <h5 class="fw-bold text-primary mb-3">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                    <div class="d-grid gap-2">
+                   
+                        <a href="{% url 'core:home' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-shopping-bag me-2"></i> Back to Store
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="col-lg-9">
+                <!-- Results Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold text-dark mb-1">Products</h4>
+                        <p class="text-muted mb-0">
+                            Showing {{ products.start_index }}-{{ products.end_index }} of {{ products.paginator.count }} products
+                            {% if request.GET.search or request.GET.category %}
+                            <span class="badge bg-primary ms-2">Filtered</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <!-- View Toggle -->
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary active" data-view="grid">
+                            <i class="fas fa-th"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" data-view="list">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Products Grid View -->
+                <div id="gridView">
+                    <div class="row g-4">
+                        {% for product in products %}
+                        <div class="col-xl-4 col-lg-6 col-md-6">
+                            <div class="product-card h-100">
+                                <!-- Product Image -->
+                                <div class="position-relative overflow-hidden">
+                                    {% if product.image %}
+                                    <img src="{{ product.image.url }}" 
+                                         class="product-image w-100" 
+                                         alt="{{ product.name }}"
+                                         style="height: 200px; object-fit: cover;">
+                                    {% else %}
+                                    <div class="product-image w-100 bg-light d-flex align-items-center justify-content-center"
+                                         style="height: 200px;">
+                                        <i class="fas fa-image fa-3x text-muted"></i>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- Stock Badge -->
+                                    <div class="position-absolute top-0 end-0 p-2">
+                                        {% with quantity=product.inventory.quantity|default:0 %}
+                                        {% if quantity == 0 %}
+                                        <span class="badge bg-danger">
+                                            <span class="stock-indicator stock-out"></span>Out of Stock
+                                        </span>
+                                        {% elif quantity <= product.reorder_level %}
+                                        <span class="badge bg-warning text-dark">
+                                            <span class="stock-indicator stock-low"></span>Low Stock
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-success">
+                                            <span class="stock-indicator stock-high"></span>In Stock
+                                        </span>
+                                        {% endif %}
+                                        {% endwith %}
+                                    </div>
+                                </div>
+
+                                <!-- Product Info -->
+                                <div class="card-body">
+                                    <div class="mb-2">
+                                        <span class="badge bg-primary bg-opacity-10 text-primary small">
+                                            {{ product.category.name|default:"Uncategorized" }}
+                                        </span>
+                                    </div>
+                                    
+                                    <h6 class="card-title fw-semibold text-dark mb-2">{{ product.name|truncatewords:8 }}</h6>
+                                    
+                                    <div class="mb-3">
+                                        <small class="text-muted">SKU: {{ product.sku|default:"N/A" }}</small>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="text-primary mb-0">Tsh {{ product.unit_price }}</h5>
+                                        <small class="text-muted">{{ product.inventory.quantity|default:0 }} in stock</small>
+                                    </div>
+
+                                    <!-- Action Buttons -->
+                                    <div class="d-flex gap-2 action-buttons">
+                                        <a href="{% url 'inventory2:product_detail' product.pk %}" 
+                                           class="btn btn-outline-primary flex-grow-1">
+                                            <i class="fas fa-eye me-1"></i> View
+                                        </a>
+                                        <!-- <a href="{% url 'inventory2:product_update' product.pk %}" 
+                                           class="btn btn-outline-secondary">
+                                            <i class="fas fa-edit"></i>
+                                        </a> -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12">
+                            <div class="text-center py-5">
+                                <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+                                <h4 class="text-muted">No Products Found</h4>
+                                <p class="text-muted mb-4">
+                                    {% if request.GET.search or request.GET.category %}
+                                    Try adjusting your search criteria or 
+                                    <a href="{% url 'inventory2:product_list' %}">clear filters</a>
+                                    {% else %}
+                                    No products available in the inventory.
+                                    {% endif %}
+                                </p>
+                                <!-- <a href="{% url 'inventory2:product_create' %}" class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i> Add First Product
+                                </a> -->
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- List View (Hidden by Default) -->
+                <div id="listView" style="display: none;">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if product.image %}
+                                            <img src="{{ product.image.url }}" 
+                                                 class="rounded me-3" 
+                                                 width="40" 
+                                                 height="40" 
+                                                 alt="{{ product.name }}"
+                                                 style="object-fit: cover;">
+                                            {% else %}
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center me-3"
+                                                 style="width: 40px; height: 40px;">
+                                                <i class="fas fa-image text-muted"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div>
+                                                <div class="fw-semibold">{{ product.name }}</div>
+                                                <small class="text-muted">SKU: {{ product.sku|default:"N/A" }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary bg-opacity-10 text-primary">
+                                            {{ product.category.name|default:"-" }}
+                                        </span>
+                                    </td>
+                                    <td class="fw-semibold text-primary">Tsh {{ product.unit_price }}</td>
+                                    <td>{{ product.inventory.quantity|default:0 }}</td>
+                                    <td>
+                                        {% with quantity=product.inventory.quantity|default:0 %}
+                                        {% if quantity == 0 %}
+                                        <span class="badge bg-danger">Out of Stock</span>
+                                        {% elif quantity <= product.reorder_level %}
+                                        <span class="badge bg-warning text-dark">Low Stock</span>
+                                        {% else %}
+                                        <span class="badge bg-success">In Stock</span>
+                                        {% endif %}
+                                        {% endwith %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="{% url 'inventory2:product_detail' product.pk %}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <!-- <a href="{% url 'inventory2:product_update' product.pk %}" 
+                                               class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-edit"></i>
+                                            </a> -->
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                {% if products.paginator.num_pages > 1 %}
+                <nav aria-label="Products pagination" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        {% if products.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page=1">
+                                <i class="fas fa-angle-double-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ products.previous_page_number }}">
+                                <i class="fas fa-angle-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in products.paginator.page_range %}
+                            {% if products.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ num }}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if products.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ products.next_page_number }}">
+                                <i class="fas fa-angle-right"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ products.paginator.num_pages }}">
+                                <i class="fas fa-angle-double-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // View Toggle Functionality
+        const gridView = document.getElementById('gridView');
+        const listView = document.getElementById('listView');
+        const viewButtons = document.querySelectorAll('[data-view]');
+        
+        viewButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const view = this.getAttribute('data-view');
+                
+                // Update active button
+                viewButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show/hide views
+                if (view === 'grid') {
+                    gridView.style.display = 'block';
+                    listView.style.display = 'none';
+                } else {
+                    gridView.style.display = 'none';
+                    listView.style.display = 'block';
+                }
+                
+                // Save preference to localStorage
+                localStorage.setItem('productView', view);
+            });
+        });
+        
+        // Load saved view preference
+        const savedView = localStorage.getItem('productView') || 'grid';
+        const savedButton = document.querySelector(`[data-view="${savedView}"]`);
+        if (savedButton) {
+            savedButton.click();
+        }
+
+        // Auto-submit form on some filter changes
+        const autoSubmitFields = document.querySelectorAll('select[name="sort"], select[name="stock_status"]');
+        autoSubmitFields.forEach(field => {
+            field.addEventListener('change', function() {
+                document.getElementById('filterForm').submit();
+            });
+        });
+
+        // Add loading state to filter form
+        const filterForm = document.getElementById('filterForm');
+        filterForm.addEventListener('submit', function() {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Applying...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 3000);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Customer Dashboard</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Welcome, {{ user.get_full_name|default:user.username }}</h5>
+            </div>
+            <div class="card-body">
+                <p>This is your customer dashboard where you can:</p>
+                <ul>
+                    <li>View and manage your orders</li>
+                    <li>Track order status</li>
+                    <li>Update your profile information</li>
+                </ul>
+                <a href="{% url 'orders:my_orders' %}" class="btn btn-primary">View Your Orders</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
